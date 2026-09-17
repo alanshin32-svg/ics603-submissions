@@ -1,0 +1,274 @@
+{
+  "metadata": {
+    "dataset": "ICS 603 Assignment 1 Jetstream capture",
+    "captured_at": "2026-08-30T04:06:51.098574Z",
+    "endpoint": "Jetstream2 OpenAI-compatible LLM service",
+    "requested_models": [
+      "llama-4-scout",
+      "gpt-oss-120b"
+    ],
+    "records": 16,
+    "usage": "Token counts are server-reported values from the captured calls.",
+    "privacy": "Prompts contain no student or customer data; user and session identifiers were generated for this assignment.",
+    "omissions": "Request IDs, provider-specific fields, and reasoning content were not retained.",
+    "pricing": "Pricing rates per one million tokens are defined in the assignment notebook for the course calculation."
+  },
+  "logs": [
+    {
+      "timestamp": "2026-08-30T04:06:51Z",
+      "model": "llama-4-scout",
+      "user_id": "user_analyst",
+      "session_id": "sess_001",
+      "task_type": "support_triage",
+      "query": {
+        "text": "Classify this support message as LOW, MEDIUM, or HIGH urgency.\nReturn the label and one sentence using only details in the message.\n\nMessage: I was charged twice for my electricity payment, my account shows a\npast-due balance, and the shutoff notice says service may be disconnected\ntomorrow.",
+        "token_count": 72
+      },
+      "response": {
+        "text": "HIGH - The customer's electricity service may be disconnected tomorrow due to an incorrect charge.",
+        "token_count": 17
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:52Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_support",
+      "session_id": "sess_002",
+      "task_type": "support_triage",
+      "query": {
+        "text": "Classify this support message as LOW, MEDIUM, or HIGH urgency.\nReturn the label and one sentence using only details in the message.\n\nMessage: I was charged twice for my electricity payment, my account shows a\npast-due balance, and the shutoff notice says service may be disconnected\ntomorrow.",
+        "token_count": 132
+      },
+      "response": {
+        "text": "HIGH  \nThe user was charged twice for their electricity payment, sees a past‑due balance, and the shutoff notice says service may be disconnected tomorrow.",
+        "token_count": 162
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:53Z",
+      "model": "llama-4-scout",
+      "user_id": "user_support",
+      "session_id": "sess_003",
+      "task_type": "summary",
+      "query": {
+        "text": "Summarize this project update in two bullet points:\nThe migration moved 18 of 20 services to the new queue. Two services remain\nblocked because their integration tests depend on an unavailable staging\ndatabase. No production traffic has moved yet.",
+        "token_count": 58
+      },
+      "response": {
+        "text": "Here are two bullet points summarizing the project update:\n\n* 18 out of 20 services have been successfully migrated to the new queue.\n* The migration is currently blocked for two services due to integration test dependencies on a staging database that is not available.",
+        "token_count": 51
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:54Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_researcher",
+      "session_id": "sess_004",
+      "task_type": "summary",
+      "query": {
+        "text": "Summarize this project update in two bullet points:\nThe migration moved 18 of 20 services to the new queue. Two services remain\nblocked because their integration tests depend on an unavailable staging\ndatabase. No production traffic has moved yet.",
+        "token_count": 118
+      },
+      "response": {
+        "text": "- Successfully migrated 18 out of 20 services to the new queue; the remaining two services are blocked due to integration tests that rely on an unavailable staging database.  \n- No production traffic has been switched over to the new queue at this time.",
+        "token_count": 83
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:54Z",
+      "model": "llama-4-scout",
+      "user_id": "user_researcher",
+      "session_id": "sess_005",
+      "task_type": "structured_extraction",
+      "query": {
+        "text": "Extract the event below into exactly four lines labeled Event, Date,\nLocation, and Capacity.\n\nThe Coastal Data Workshop will be held on October 14, 2026 in Hilo, Hawaiʻi.\nRegistration is limited to 45 participants.",
+        "token_count": 58
+      },
+      "response": {
+        "text": "Here is the extracted event information:\n\n\nEvent: Coastal Data Workshop\nDate: October 14, 2026\nLocation: Hilo, Hawaiʻi\nCapacity: 45 participants",
+        "token_count": 37
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:55Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_builder",
+      "session_id": "sess_006",
+      "task_type": "structured_extraction",
+      "query": {
+        "text": "Extract the event below into exactly four lines labeled Event, Date,\nLocation, and Capacity.\n\nThe Coastal Data Workshop will be held on October 14, 2026 in Hilo, Hawaiʻi.\nRegistration is limited to 45 participants.",
+        "token_count": 117
+      },
+      "response": {
+        "text": "Event: Coastal Data Workshop  \nDate: October 14, 2026  \nLocation: Hilo, Hawaiʻi  \nCapacity: 45 participants",
+        "token_count": 119
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:56Z",
+      "model": "llama-4-scout",
+      "user_id": "user_builder",
+      "session_id": "sess_007",
+      "task_type": "code_review",
+      "query": {
+        "text": "Identify the Python bug and give the smallest correction in at most\nthree sentences:\n\ndef add_item(item, items=[]):\n    items.append(item)\n    return items",
+        "token_count": 42
+      },
+      "response": {
+        "text": "# Step-by-step analysis of the problem:\n1. The issue with the given Python function `add_item` is that it uses a **mutable default argument**. \n2. In Python, default argument values are evaluated **only once** at the point of function definition in the defining scope. \n3. This means that if you use a mutable default argument and mutate it, you will and have mutated that object for all future calls to the function as well.\n\n# Fixed solution:\n```python\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n```\n\n# Explanation of changes:\n* Changed the default value of `items` from `[]` to `None`.\n* Added a check inside the function to initialize `items` to an empty list `[]` if it is `None`.\n\n# Tests and example uses:\n```python\nprint(add_item(1))  # Expected output: [1]\nprint(add_item(2))  # Expected output: [2]\nprint(add_item(3, [4,",
+        "token_count": 220
+      },
+      "finish_reason": "length"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:59Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_analyst",
+      "session_id": "sess_008",
+      "task_type": "code_review",
+      "query": {
+        "text": "Identify the Python bug and give the smallest correction in at most\nthree sentences:\n\ndef add_item(item, items=[]):\n    items.append(item)\n    return items",
+        "token_count": 101
+      },
+      "response": {
+        "text": "The function uses a mutable default argument (`items=[]`), so the same list is reused across calls, causing items to accumulate unintentionally.  \nFix it by defaulting to `None` and creating a new list inside the function:\n\n```python\ndef add_item(item, items=None):\n    if items is None:\n        items = []\n    items.append(item)\n    return items\n```",
+        "token_count": 129
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:06:59Z",
+      "model": "llama-4-scout",
+      "user_id": "user_analyst",
+      "session_id": "sess_009",
+      "task_type": "email_rewrite",
+      "query": {
+        "text": "Rewrite this email so it is concise and professional:\nHey, I wanted to check because I sent the draft last week and I am not sure if\nyou saw it, so could you maybe let me know whether it is okay or if I need to\nchange things before Friday?",
+        "token_count": 66
+      },
+      "response": {
+        "text": "Here is a rewritten version of the email:\n\nDear [Recipient],\n\nI wanted to follow up on the draft I sent last week. Could you please let me know if it is acceptable as is or if any revisions are needed prior to Friday?\n\nThank you,\n[Your Name]\n\nThis version is concise and professional, and it:\n\n* Clearly states the purpose of the email\n* References the specific document (draft) and timeframe (Friday)\n* Shows appreciation for the recipient's time and feedback\n\nAlternatively, you could also use a more concise version:\n\nDear [Recipient],\n\nFollowing up on the draft I sent last week. Could you please provide feedback by Friday?\n\nThank you,\n[Your Name]",
+        "token_count": 139
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:07:01Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_support",
+      "session_id": "sess_010",
+      "task_type": "email_rewrite",
+      "query": {
+        "text": "Rewrite this email so it is concise and professional:\nHey, I wanted to check because I sent the draft last week and I am not sure if\nyou saw it, so could you maybe let me know whether it is okay or if I need to\nchange things before Friday?",
+        "token_count": 125
+      },
+      "response": {
+        "text": "Subject: Follow‑up on Draft Submission\n\nHi [Recipient’s Name],\n\nI wanted to confirm that you received the draft I sent last week. Could you please let me know if it meets your expectations or if any revisions are needed before Friday?\n\nThank you,\n[Your Name]",
+        "token_count": 115
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:07:02Z",
+      "model": "llama-4-scout",
+      "user_id": "user_support",
+      "session_id": "sess_011",
+      "task_type": "technical_comparison",
+      "query": {
+        "text": "In no more than 80 words, compare SQLite and PostgreSQL for a small\napplication that begins on one laptop but may later need concurrent networked\nusers. Avoid describing SQLite as a toy database.",
+        "token_count": 51
+      },
+      "response": {
+        "text": "For a small application starting on one laptop, SQLite's self-contained, file-based architecture is suitable. However, as concurrent networked users are anticipated, PostgreSQL's robust support for concurrent access, transactions, and scalability makes it a better choice. PostgreSQL's client-server architecture easily handles multiple users, while SQLite may require migration to a server-based database, potentially adding complexity.",
+        "token_count": 76
+      },
+      "finish_reason": "stop"
+    },
+    {
+      "timestamp": "2026-08-30T04:07:03Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_researcher",
+      "session_id": "sess_012",
+      "task_type": "technical_comparison",
+      "query": {
+        "text": "In no more than 80 words, compare SQLite and PostgreSQL for a small\napplication that begins on one laptop but may later need concurrent networked\nusers. Avoid describing SQLite as a toy database.",
+        "token_count": 110
+      },
+      "response": {
+        "text": "",
+        "token_count": 220
+      },
+      "finish_reason": "length"
+    },
+    {
+      "timestamp": "2026-08-30T04:07:05Z",
+      "model": "llama-4-scout",
+      "user_id": "user_researcher",
+      "session_id": "sess_013",
+      "task_type": "data_quality",
+      "query": {
+        "text": "Give a four-item checklist for verifying a program that filters a CSV\nfile. Include at least one check about row counts and one about preserving the\noriginal source file.",
+        "token_count": 44
+      },
+      "response": {
+        "text": "Here is a four-item checklist for verifying a program that filters a CSV file:\n\n**Verification Checklist for CSV Filter Program**\n\n1. **Row count verification**: Compare the number of rows in the original CSV file with the number of rows in the filtered output file. Ensure that the program has not introduced any additional rows or lost any rows during filtering. You can use tools like `wc -l` (on Linux/macOS) or `count` (in PowerShell) to get the row count.\n2. **Preservation of original source file**: Verify that the original CSV file remains unchanged and has not been modified by the filtering program. Check the file's last modified timestamp, file size, and hash (e.g., MD5 or SHA-256) before and after running the filtering program.\n3. **Filtered output verification**: Spot-check the filtered output file to ensure that it contains only the expected rows and columns. You can do this by manually inspecting the output file or using tools like `head`, `tail`, or `grep` to verify that the filtered output matches the expected results.\n",
+        "token_count": 220
+      },
+      "finish_reason": "length"
+    },
+    {
+      "timestamp": "2026-08-30T04:07:08Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_builder",
+      "session_id": "sess_014",
+      "task_type": "data_quality",
+      "query": {
+        "text": "Give a four-item checklist for verifying a program that filters a CSV\nfile. Include at least one check about row counts and one about preserving the\noriginal source file.",
+        "token_count": 103
+      },
+      "response": {
+        "text": "",
+        "token_count": 220
+      },
+      "finish_reason": "length"
+    },
+    {
+      "timestamp": "2026-08-30T04:07:09Z",
+      "model": "llama-4-scout",
+      "user_id": "user_builder",
+      "session_id": "sess_015",
+      "task_type": "requirements_clarification",
+      "query": {
+        "text": "A stakeholder says, 'Build a dashboard for our water samples.' Ask four\nshort clarification questions that would make the request testable. Cover the\nusers, data, output, and one safety or governance constraint.",
+        "token_count": 53
+      },
+      "response": {
+        "text": "Here are four short clarification questions that can make the request testable:\n\n1. **Users**: Who will be using this dashboard, and what are their roles or responsibilities related to water samples?\n\n(This question helps understand the target audience, their needs, and what features might be essential to them.)\n\n2. **Data**: What specific data points do you want to include in the dashboard, such as pH levels, contaminant concentrations, sampling locations, or timestamps?\n\n(This question clarifies what data will be used to build the dashboard and ensures that all necessary data sources are considered.)\n\n3. **Output**: What do you envision as the primary actions or decisions that users should be able to take based on the insights from the dashboard?\n\n(This question helps define the expected outcomes and ensures that the dashboard is designed to support the users' needs.)\n\n4. **Safety/Governance**: Are there any regulatory or compliance requirements that the dashboard needs to adhere to, such as data retention policies, access controls, or specific formatting guidelines for reporting?\n\n(This question addresses potential safety or governance constraints, ensuring that the dashboard is built",
+        "token_count": 220
+      },
+      "finish_reason": "length"
+    },
+    {
+      "timestamp": "2026-08-30T04:07:12Z",
+      "model": "gpt-oss-120b",
+      "user_id": "user_analyst",
+      "session_id": "sess_016",
+      "task_type": "requirements_clarification",
+      "query": {
+        "text": "A stakeholder says, 'Build a dashboard for our water samples.' Ask four\nshort clarification questions that would make the request testable. Cover the\nusers, data, output, and one safety or governance constraint.",
+        "token_count": 112
+      },
+      "response": {
+        "text": "- **Users:** Who will be the primary users of the dashboard (e.g., lab technicians, field staff, managers), and what level of technical expertise do they have?  \n- **Data:** Which specific water‑sample attributes need to be ingested (e.g., location, timestamp, pH, contaminants, lab‐method), and how are those data currently stored or accessed?  \n- **Output:** What key visualizations or metrics must the dashboard provide (e.g., trend charts, compliance thresholds, alerts), and what export formats (PDF, CSV, API) are required?  \n- **Safety/Governance:** Are there any data‑privacy, regulatory (e.g., EPA, GDPR), or access‑control policies that must be enforced when displaying or sharing the sample information?",
+        "token_count": 207
+      },
+      "finish_reason": "stop"
+    }
+  ]
+}
