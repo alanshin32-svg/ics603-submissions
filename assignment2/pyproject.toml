@@ -1,0 +1,25 @@
+[project]
+name = "pharmaphriend"
+version = "0.1.0"
+description = "Local medication study chat app using FastHTML, FastAPI, and PydanticAI"
+readme = "README.md"
+authors = [
+    { name = "alanshin32-svg", email = "alanshin32@gmail.com" }
+]
+requires-python = ">=3.13"
+dependencies = [
+    "fastapi>=0.143.1",
+    "markdown-it-py>=4.0",
+    "nh3>=0.3",
+    "pydantic-ai>=2.56.0",
+    "pypdf>=5.0",
+    "python-dotenv>=1.2.4",
+    "python-fasthtml>=0.12.0",
+]
+
+[project.scripts]
+pharmaphriend = "pharmaphriend:main"
+
+[build-system]
+requires = ["uv_build>=0.12.6,<0.13.0"]
+build-backend = "uv_build"
