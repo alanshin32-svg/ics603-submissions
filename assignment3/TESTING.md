@@ -62,34 +62,6 @@ Catalog owns accepted model settings, defaults, all validation limits, instructi
 - Immediately before extraction: `uv run pytest -q` — **10 passed in 1.12s**. The pushed Step 3 CI baseline remains linked below.
 - Final CI-equivalent local sequence from `assignment3/`: `uv sync --locked --dev` **passed**; `uv run pytest` **collected 12 items, 12 passed in 1.26s**, zero skips; `uv run ruff check` **passed**; `uv run mypy` **passed, no issues in 9 source files**. This is the original 10 integration cases plus the two approved structural checks. No new remote CI run or PR is claimed; branch push/PR/merge evidence remains outstanding.
 - Existing integration files changed **only four module import/substitution paths**: client API to routes, fixed instruction to catalog, and two get_model substitutions to model_adapter. An AST comparison against HEAD after normalizing those paths confirmed all fixture inputs, expected values, assertions, and test logic stayed unchanged. No integration test was skipped or weakened.
-
-#### Follow-up audit: lint/type fixes and test preservation
-
-#### Commit, pull request, and CI evidence
-
-- Restructuring source commit: `c1d61a6ffd1c6fb91d37473cbb0859a3327a2108`, **Refactor PharmaPhriend into layered modules and enforce import boundaries**, pushed on `assignment3/restructure`.
-- [PR #1 into main](https://github.com/alanshin32-svg/ics603-submissions/pull/1) is open and **not merged**. Its description includes `## summary` and `## test plan` with the before/after evidence.
-- Before: [Step 3 CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42574901451), commit `085395e9df076ed931795eb5e25f5c6b46fd762f`: **10 collected, 10 passed**; overall failure from existing Ruff findings, mypy skipped.
-- After: [restructuring PR CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42582731023), source commit `c1d61a6ffd1c6fb91d37473cbb0859a3327a2108`: locked installation passed; **12 collected, 12 passed in 1.54s**; Ruff passed; mypy passed for 9 source files. [Push CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42582720214) also passed.
-- This is the **same 10 integration cases passing before and after, plus 2 new structural checks**. Original integration inputs/expectations/assertions were preserved; the four module-path changes are listed below. The passing checks support preservation of tested behavior, without claiming complete coverage of untested behavior.
-- Latest precommit local run: **12 passed in 1.13s**, Ruff passed, mypy passed for 9 application files. The verbatim prompt export contains intentional trailing whitespace from the original messages; it was preserved rather than edited as code formatting.
-
-The CI links above identify the source commit. This evidence entry is a subsequent documentation-only commit; no application or test code changes accompany it. Check the PR's latest-head checks before any later merge. Merging remains explicitly unauthorized in this task.
-
-#### Follow-up audit details
-
-Verified again on `assignment3/restructure`: `uv run ruff check` passed; `uv run mypy` passed for all 9 application source files; `uv run pytest -q` reported **12 passed in 1.06s**, zero skips. The pre-existing Ruff/mypy failures were addressed during restructuring, not bypassed. Import ordering was corrected; the large validator was separated into smaller rule functions; the Decimal multiplier uses a catalog constant; equivalent reasoning-setting branches were combined. A typed pricing record resolves the cost-table object/Decimal errors, typed provider settings resolve the Agent.run argument error, and explicit frontend symbols replace the wildcard-import problems. Mypy follows the installed FastHTML/Fastcore sources using `follow_untyped_imports = true`; this does not disable error reporting. No new `# noqa` or `# type: ignore` comments were introduced.
-
-The following is the complete diff of existing test import/substitution locations against Step 3 commit `085395e9df076ed931795eb5e25f5c6b46fd762f`:
-
-| Existing test file | Changed reference | Reason |
-|---|---|---|
-| `tests/conftest.py` | `from pharmaphriend.api import api` → `from pharmaphriend.routes import api` | The unchanged TestClient API lives in routes after extraction. |
-| `tests/conftest.py` | `import_module("pharmaphriend.api")` → `import_module("pharmaphriend.model_adapter")` | `get_model` now lives in the adapter; substitute FunctionModel there. |
-| `tests/test_chat_integration.py` | `APP_SCOPE_INSTRUCTIONS` import moves from api to catalog. | The same instruction is now owned by catalog. |
-| `tests/test_chat_integration.py` | `import_module("pharmaphriend.api")` → `import_module("pharmaphriend.model_adapter")` | The controlled-failure test substitutes the moved `get_model` function. |
-
-**No existing test changed beyond these paths.** No assertion, expected value, input, fixture behavior, test name, or parametrized case changed. There are therefore no other existing-test changes requiring a behavior-change explanation. The only new test file is `tests/test_architecture.py`, containing the two approved structural checks; it adds coverage without replacing or altering any of the original 10 integration cases. This audit establishes test preservation and the passing checks, not proof that every untested behavior is identical.
 - Structural tests inspect aliases/submodule imports, traverse project dependencies from rules/catalog (including package initialization), restrict schemas' project imports, verify errors use only standard-library imports, and scan application Python files for PydanticAI imports outside the adapter. These are the two requested architecture checks, not additional behavior tests.
 - Assembly smoke check: `GET /`, `/app.js`, `/api/docs`, and `/api/models` succeed; embedded configuration parses and matches catalog; page output contains no gateway-token configuration name. Gateway initialization was replaced with an assertion failure during this check, confirming page assembly did not initialize a provider. No model calls were made.
 - `node --check src/pharmaphriend/static/app.js` passed. No full browser interaction test was run; the selected fake-mode browser check remains Step 6 work.
@@ -115,16 +87,7 @@ Answers follow the **literal question**, so “yes” is not always a positive r
 | Change requests | **Unclear** | Counts depend on the change's scope. **A new provider serving the existing public model IDs:** at least **1 application module**, `api.py`, for construction, settings/message conversion, execution/errors; `pyproject.toml`/`uv.lock` may change for an SDK. **A provider exposing a new selectable model:** typically **3 application modules**, `api.py`, `__init__.py`, `static/app.js`, plus configuration/tests/docs. **A changed text-file size limit:** **2 application modules**, `api.py` (constant/error text) and `static/app.js` (constant/error text), plus README, TESTING.md, and affected tests. These estimates expose duplication; they do not include dependency-package modules. |
 | Testability | **Yes** | `api.py` validation and cost functions can be exercised without a network or database; attachment checks can use in-memory files. `tests/conftest.py` blocks real model requests and replaces `get_model` with FunctionModel; `tests/test_chat_integration.py` drives the API through TestClient. Importing the rules still initializes the package and server-side provider configuration, so isolation is weaker than a dedicated rules module, even though offline testing is possible. |
 
-Historical review note: at the time of this pre-restructuring review, file boundaries had not yet been chosen and rules/provider code shared `api.py`. The approved boundaries and their implementation are recorded in the following sections. Preserve the original map and checklist as the before-restructuring evidence.
-
-### Structural checks on the restructuring branch
-
-The two agreed checks already exist in `tests/test_architecture.py`, using Python AST import inspection as in the architecture lesson:
-
-1. `test_rules_have_no_framework_dependencies` scans rules/catalog and follows their project imports to catch indirect framework/provider dependencies. It also checks the agreed schemas/errors boundaries.
-2. `test_only_model_adapter_imports_pydanticai` scans every application Python file under `src/pharmaphriend/` and rejects PydanticAI imports outside `model_adapter.py`, including aliases and submodules.
-
-The scanned application source excludes `tests/`; test fixtures may use PydanticAI fakes. No duplicate structural tests are needed. This documentation review found no obvious accidentally pasted chat transcript; the former imperative review reminder above is now explicitly historical.
+**Reminder before the next Step 4 action:** choose the exact future rules files, model adapter file(s), frontend/routes boundaries, and structural-test scope together before editing code. Decide whether import rules cover indirect dependencies; explicitly allow test fixtures to use PydanticAI. The current rules and provider code both live in `api.py`, so the earlier structural requirements are not yet satisfied. This review does not choose final paths or begin restructuring. Preserve this current map when a new map is added after restructuring. No tests, application files, dependency files, or agent rules were changed for this review.
 
 ## Step 4: Approved restructuring plan
 
@@ -281,16 +244,11 @@ Follow-up clarification from Alannah: keep Claude temperature at **0–1** and L
 
 Step 6 browser scope: automate only the selected fake-mode send/reply/usage scenario using pytest-playwright in `tests/e2e/`. Other end-to-end rows are optional extra coverage or manual review, not additional required browser tests. Use `--base-url`, and skip when no URL is supplied, before creating the browser/page fixture. With a URL supplied, connection or assertion failures must fail rather than skip. Later command: `uv run pytest tests/e2e/ --base-url http://127.0.0.1:8000`, targeting an already running server explicitly started in fake mode. The separately started backend must select FunctionModel itself and configure any server-side request guard separately; the pytest fixture cannot change another process. Do not stub the browser's chat response: this test exercises the app through its backend. The browser test is required; only execution without a supplied URL is skipped. This records a future plan, not implementation during Step 3.
 
-## Required work and evidence checklist
+## Step 5 mutation-test record
 
-These requirements are separate from the behavior-test rows. Unchecked means not yet recorded here, not necessarily absent elsewhere.
+These temporary mutations check that the pricing unit tests detect mistakes. Each mutation was restored; the passing results below are after restoration.
 
-- [ ] **Required (Step 3):** pass the fake-model integration tests before restructuring. Keep model creation behind one overridable function/dependency; before these tests, avoid broader restructuring except separately committed bug fixes.
-- [ ] **Required (Step 3):** add a GitHub Actions workflow in the repository root `.github/workflows/`, triggered on every push and pull request. In `assignment3/`, run `uv sync --locked --dev`, then pytest, Ruff, and mypy in that order, without API credentials. Commit/push the integration baseline; record the CI run link and collected-test count. Existing Ruff/mypy failures may remain until Step 4; the baseline pytest step must pass.
-- [ ] **Required (Step 4):** record the current module map and architecture review in TESTING.md; review the proposed structure before editing. After restructuring, record the new module map beside the old one.
-- [ ] **Required (Step 4):** separate routes, rules, model adapter, and frontend responsibilities; keep each model name, price, and limit in one place. Finalize structural-test boundaries and record the same rules and new layout in AGENTS.md.
-- [ ] **Required (Step 4):** restructure on a separate branch; preserve integration tests apart from imports, documenting any other test change. Make `uv run ruff check` and `uv run mypy` pass without new `# noqa` or `# type: ignore` suppressions; remove the temporary rule permitting lint/type failures.
-- [ ] **Required (Step 4):** merge the restructuring through a pull request with Summary and Test plan sections after CI passes. Record the PR link and fully passing CI run with collected-test count, showing the integration tests passed before and after restructuring.
-- [ ] **Required (Step 5):** temporarily introduce two realistic mistakes in different places. Record each change, failing tests, and failure messages in TESTING.md, then restore the code. Strengthen tests if a break is missed and record what they missed.
-- [ ] **Required (Step 6):** run the selected browser check against fake mode, record its acceptance check, command, and result, and add fake-mode startup and browser-test commands to AGENTS.md.
-- [ ] **Required (each step):** export and review that step's user messages in PROMPTS.md, commit at the checkpoint, and push where instructed. Final submission includes source/tests, pyproject.toml, uv.lock, AGENTS.md, TESTING.md, PROMPTS.md, and the root CI workflow; evidence/ is needed for any optional flex goals attempted.
+| Mutation | Test result while mutated | Restoration and verification |
+|---|---|---|
+| In `src/pharmaphriend/rules.py`, change the Luna long-context condition from `input_tokens > threshold` to `input_tokens >= threshold`. | `uv run --directory assignment3 pytest tests/test_costs.py -q`: **2 failed, 8 passed**. `test_cost_matches_recorded_oracle[luna-threshold-zero-output]`: `AssertionError: assert Decimal('0.0544') == Decimal('0.0272')`. `test_luna_tier_applies_both_recorded_rates[at-tier]`: `AssertionError: assert Decimal('0.20') == Decimal('0.10')`. | Restored the strict `>` comparison. Focused cost tests: **10 passed in 0.18s**. |
+| In `src/pharmaphriend/rules.py`, replace `Decimal(output_tokens) * output_rate` with `Decimal(input_tokens) * output_rate`. | User-reported pytest result: **7 failed, 3 passed in 0.46s**. `test_cost_matches_recorded_oracle[luna-standard]`: `Decimal('0.0006')` vs `Decimal('0.001100')`; `[claude-standard]`: `Decimal('0.006')` vs `Decimal('0.011000')`; `[gemini-standard]`: `Decimal('0.0028')` vs `Decimal('0.005300')`; `[recorded-gemini-first]`: `Decimal('0.0012712')` vs `Decimal('0.0020412')`; `[recorded-gemini-second]`: `Decimal('0.0019124')` vs `Decimal('0.0004449')`; `[luna-threshold-zero-output]`: `Decimal('0.1632')` vs `Decimal('0.0272')`; `[luna-above-threshold-zero-output]`: `Decimal('0.25840095')` vs `Decimal('0.0544002')`. Each mismatch was an `AssertionError: assert <actual> == <expected>`. | Restored the original output-token term and the `/ c.TOKENS_PER_MILLION` divisor. Focused cost tests: **10 passed in 0.15s**; `git diff --exit-code -- assignment3/src/pharmaphriend/rules.py` confirmed the source matches HEAD. |

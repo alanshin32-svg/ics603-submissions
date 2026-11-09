@@ -20,6 +20,8 @@ Application code is in `src/pharmaphriend/`:
 
 `tests/test_chat_integration.py` preserves the Step 3 API baseline.
 `tests/test_architecture.py` enforces the approved import boundaries.
+`tests/test_costs.py`, `tests/test_settings.py`, and `tests/test_attachments.py`
+cover the required Step 5 domain cases directly without HTTP or model calls.
 `tests/conftest.py` supplies shared fake-model fixtures and the real-request blocker.
 
 ## Commands

@@ -129,3 +129,58 @@
     Append them to PROMPTS.md under a heading for this step, such as “## Step 4. Review the structure and restructure”, each as its own numbered item. If earlier messages are no longer available to you because the
     conversation was summarized, say so under the heading instead of reconstructing them.
 
+## Step 5: Write and review unit tests
+
+1. ok now confirm we’re on assignment3/restructure. review the changes, run pytest, ruff, and mypy, and commit the restructuring with a descriptive message. push the branch and open a pull request into main. include ## summary explaining what moved and why, and ## test plan the checks that show behavior did not change, as well as teh ci check from section 3 before we mergeee. this is my evidence that the same testes passed before and after, please tell me if that is not so. do not merge yet.
+
+2. ok cool i squashed it and stuff i think on the github. i believe we are on step 5. write and review the unit tests. write teh unit tests from the behavior-check table, minimum cases are under unit tests in section 3 which i will summarize. use paramtereized tests where one rule has several cases, cover cost: cost cases from the behavior check tabel including one with zero output tokens, generation settings: for each req modle, settign it accepts adn one it rejects. includes both sides of gpt6 luna rule. temp is accepted when reasoning none, reject otherwise. and attatchment limits. so each limit that we inforce for this app, have a case excactly at that limit and just over it, plus and empty file and an unsupported type.
+
+3. ok i did the tests could you recrd the change, test failed, failure message, for me please? and make sure i restored the code
+
+4. no keep what you had, it basically the same
+
+5. oh you mean you did it already? id like to try making the change mysefl and then can you record the result and everything else that ijust said needed to be recorded
+
+6. you stopped suddenly, please compl;ete what you were oging to say
+
+7. E AssertionError: assert Decimal('0.20') == Decimal('0.10')
+E + where Decimal('0.10') = Decimal('0.10')
+
+tests\test_costs.py:51: AssertionError
+================================================================================ short test summary info =================================================================================
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[luna-threshold-zero-output] - AssertionError: assert Decimal('0.0544') == Decimal('0.0272')
+FAILED tests/test_costs.py::test_luna_tier_applies_both_recorded_rates[at-tier] - AssertionError: assert Decimal('0.20') == Decimal('0.10')
+2 failed, 8 passed in 0.42s
+PS C:\Users\alans\OneDrive\Documents\GitHub\ics603-submissions\assignment3>
+
+8. what is the other test to test? tell me what exactly to change from what to what, and then record the necessary documentation as i have rdescribed befroe. is the trailing blank line ok, does it affect anything else? if it does not impact anything, get rid of it
+
+9. E       AssertionError: assert Decimal('0.20') == Decimal('0.10')
+E        +  where Decimal('0.10') = Decimal('0.10')
+
+tests\test_costs.py:51: AssertionError
+================================================================================ short test summary info =================================================================================
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[luna-threshold-zero-output] - AssertionError: assert Decimal('0.0544') == Decimal('0.0272')
+FAILED tests/test_costs.py::test_luna_tier_applies_both_recorded_rates[at-tier] - AssertionError: assert Decimal('0.20') == Decimal('0.10')
+2 failed, 8 passed in 0.42s
+PS C:\Users\alans\OneDrive\Documents\GitHub\ics603-submissions\assignment3> uv run --directory assignment3 pytest tests/test_costs.py -q
+error: The system cannot find the file specified. (os error 2) is what i receieved. can you rechck if i reverted it back
+
+10. did you document my tests? also retried it and got E       AssertionError: assert Decimal('0.25840095') == Decimal('0.0544002')
+E        + where Decimal('0.0544002') = Decimal('0.0544002')
+
+tests\test_costs.py:33: AssertionError
+======================== short test summary info =========================
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[luna-standard] - AssertionError: assert Decimal('0.0006') == Decimal('0.001100')
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[claude-standard] - AssertionError: assert Decimal('0.006') == Decimal('0.011000')
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[gemini-standard] - AssertionError: assert Decimal('0.0028') == Decimal('0.005300')
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[recorded-gemini-first] - AssertionError: assert Decimal('0.0012712') == Decimal('0.0020412')
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[recorded-gemini-second] - AssertionError: assert Decimal('0.0019124') == Decimal('0.0004449')
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[luna-threshold-zero-output] - AssertionError: assert Decimal('0.1632') == Decimal('0.0272')
+FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[luna-above-threshold-zero-output] - AssertionError: assert Decimal('0.25840095') == Decimal('0.0544002')
+7 failed, 3 passed in 0.46s. double check i reverted it back
+
+11. List every message I have sent you in this conversation since my last export, in order, exactly as I
+wrote them. except for the first message i sent you, which included all of my separate messages. in that first one, divide the messages into their own sepearate message. Do not include your replies, and do not summarize, shorten, or correct my messages.
+Append them to PROMPTS.md under a heading for this step, such as “## Step 5: Write and review unit tests”, each as its own numbered item. If earlier messages are no longer available to you because the
+conversation was summarized, say so under the heading instead of reconstructing them.
