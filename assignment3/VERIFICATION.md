@@ -100,6 +100,12 @@ The duplicate-send and retry behavior is implemented, but those specific outcome
 
 The syntax check below passed for the updated browser script. Error responses and the remaining assignment checks still need manual review. Do not treat the historical Step 2 results below as current verification.
 
+### Step 5: Luna pricing-threshold mutation check
+
+| Status | Action | Expected result | Actual result | Supporting evidence |
+|---|---|---|---|---|
+| Pass; mutation detected and restored | Temporarily change the Luna long-context condition in `src/pharmaphriend/rules.py` from `input_tokens > threshold` to `input_tokens >= threshold`, then run `uv run --directory assignment3 pytest tests/test_costs.py -q`. | The boundary tests reject applying long-context rates exactly at the threshold. | **2 failed, 8 passed.** `test_cost_matches_recorded_oracle[luna-threshold-zero-output]`: `AssertionError: assert Decimal('0.0544') == Decimal('0.0272')`. `test_luna_tier_applies_both_recorded_rates[at-tier]`: `AssertionError: assert Decimal('0.20') == Decimal('0.10')`. | Local pytest output, November 8, 2026. Restored the strict `>` condition; the same command then reported **10 passed in 0.18s**. `git diff --exit-code -- assignment3/src/pharmaphriend/rules.py` exited 0, confirming the source file matches HEAD. |
+
 ### Step 6: chat response error handling
 
 | Status | Action | Expected result | Actual result | Supporting evidence |
