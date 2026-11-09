@@ -19,7 +19,7 @@ def client(monkeypatch):
     monkeypatch.setenv("LLM_API_TOKEN", " ")
     from fastapi.testclient import TestClient
 
-    from pharmaphriend.api import api
+    from pharmaphriend.routes import api
 
     with TestClient(api) as test_client:
         yield test_client
@@ -37,7 +37,7 @@ def chat_payload():
 
 @pytest.fixture
 def controlled_model(monkeypatch, client):
-    api_module = import_module("pharmaphriend.api")
+    api_module = import_module("pharmaphriend.model_adapter")
     from pydantic_ai.messages import ModelResponse, TextPart
     from pydantic_ai.models.function import FunctionModel
     from pydantic_ai.usage import RequestUsage

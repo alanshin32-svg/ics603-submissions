@@ -73,7 +73,7 @@ def test_follow_up_includes_current_instructions_and_ordered_history(
     client, chat_payload, controlled_model
 ):
     """Row 3: capture both FunctionModel messages and AgentInfo over two turns."""
-    from pharmaphriend.api import APP_SCOPE_INSTRUCTIONS
+    from pharmaphriend.catalog import APP_SCOPE_INSTRUCTIONS
 
     first_response = client.post("/chat", json=chat_payload)
     assert first_response.status_code == 200
@@ -113,7 +113,7 @@ def test_follow_up_includes_current_instructions_and_ordered_history(
 
 def test_model_failure_returns_useful_error(client, chat_payload, monkeypatch):
     """Row 4: generic model failure returns 502 and recovery guidance."""
-    api_module = import_module("pharmaphriend.api")
+    api_module = import_module("pharmaphriend.model_adapter")
 
     calls = []
 
