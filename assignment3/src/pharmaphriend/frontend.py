@@ -225,7 +225,7 @@ def page() -> tuple[ft.FT, ...]:
             cls="compose-note",
         ),
         P(
-            "Real responses from the selected model · Chats stay in this browser tab.",
+            "Chats stay in this browser tab.",
             cls="compose-note",
             id="request-status",
             role="status",

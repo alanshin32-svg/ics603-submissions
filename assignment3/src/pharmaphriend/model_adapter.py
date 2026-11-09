@@ -9,12 +9,23 @@ from openai.types.shared import ReasoningEffort as ProviderReasoningEffort
 from pydantic_ai import Agent, BinaryContent
 from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
 from pydantic_ai.models import Model
+from pydantic_ai.models.function import FunctionModel
 from pydantic_ai.models.openai import OpenAIChatModel, OpenAIChatModelSettings
 from pydantic_ai.providers.openai import OpenAIProvider
+from pydantic_ai.usage import RequestUsage
 
 from . import catalog as c
 from .errors import FailureKind, ModelFailure
 from .schemas import ChatMessage, ChatRequest, ModelReply
+
+FAKE_REPLY = "This is a fixed fake reply for browser testing."
+
+
+def _fake_response(_messages, _info) -> ModelResponse:
+    return ModelResponse(
+        parts=[TextPart(content=FAKE_REPLY)],
+        usage=RequestUsage(input_tokens=123, output_tokens=45),
+    )
 
 
 def gateway_provider_from_environment() -> OpenAIProvider | None:
@@ -29,6 +40,9 @@ def gateway_provider_from_environment() -> OpenAIProvider | None:
 
 def get_model(model_id: c.ModelId) -> Model:
     """Create the gateway model in one place so tests can substitute a fake."""
+    if os.getenv("PHARMA_FAKE_MODE") == "1":
+        return FunctionModel(_fake_response)
+
     gateway_provider = gateway_provider_from_environment()
     if gateway_provider is None:
         raise ModelFailure(
