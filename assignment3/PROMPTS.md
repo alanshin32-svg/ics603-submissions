@@ -17,3 +17,14 @@
    Append them to PROMPTS.md under a heading for this step, such as “## Step 1: Write the behavior
    checks”, each as its own numbered item. If earlier messages are no longer available to you because the
    conversation was summarized, say so under the heading instead of reconstructing them.
+
+## Step 2: Give your agent a way to check itself
+
+1. can you see the AGENTS.md in assignment3? I added some things there
+
+2. can you see it now? and when i fill in <>, do i usually delete the <>
+
+3. List every message I have sent you in this conversation since my last export, in order, exactly as I
+   wrote them. Do not include your replies, and do not summarize, shorten, or correct my messages.
+   Append them to PROMPTS.md under a heading for this step, such as “## Step 2: Give your agent a way to check itself”, each as its own numbered item. If earlier messages are no longer available to you because the
+   conversation was summarized, say so under the heading instead of reconstructing them.
