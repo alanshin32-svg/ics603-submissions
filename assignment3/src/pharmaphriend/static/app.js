@@ -12,7 +12,7 @@
   const promptToggle = $('#prompt-toggle');
   const settingsControls = [model, reasoning, temperature, output, prompt, promptToggle];
   let chats = [], active = -1, pendingFiles = [], busy = false;
-  const defaults = 'Real model responses · Chats stay in this tab and clear when refreshed.';
+  const defaults = 'Chats stay in this tab and clear when refreshed.';
   const settings = JSON.parse(document.getElementById('app-config').textContent);
   const configs = settings.models;
   const modelNames = Object.fromEntries(Object.entries(configs).map(([id, config]) => [id, config.name]));

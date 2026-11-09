@@ -4,7 +4,7 @@ PharmaPhriend is the local medication and pharmacology study chat app from ICS 6
 
 The module layout and dependency rules are in [AGENTS.md](AGENTS.md); the before/after maps and verification evidence are in [TESTING.md](TESTING.md). `uv run pharmaphriend` still starts the app through `pharmaphriend.app:main`; `create_app()` assembles it without starting a server or initializing a provider. Catalog configuration is embedded in the page; gateway configuration is read only when model access is requested.
 
-Assignment 3 verification uses FunctionModel and blocks real-provider requests. Do not use live model calls for assignment checks. Environment-controlled fake mode and its browser test are planned later; they are not implemented by this restructuring.
+Assignment 3 verification uses FunctionModel and blocks real-provider requests. The app also supports a keyless fake mode for browser checks: set `PHARMA_FAKE_MODE=1` before starting the server. It returns a fixed reply and token counts without making network requests. See [AGENTS.md](AGENTS.md) for the commands to start fake mode and run the browser test.
 
 ## Keep gateway credentials private
 

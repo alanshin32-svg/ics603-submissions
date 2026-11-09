@@ -31,13 +31,17 @@ cover the required Step 5 domain cases directly without HTTP or model calls.
 - Type-check: `uv run mypy`
 - Test: `uv run pytest`
 - Run the app: uv run pharmaphriend
+- Start fake mode (PowerShell): `$env:PHARMA_FAKE_MODE = "1"; uv run pharmaphriend`
+- Install Chromium for browser tests (once): `uv run playwright install chromium`
+- Run the browser test in another terminal: `uv run pytest --base-url http://127.0.0.1:8000 tests/e2e`
 
 ## Rules
 
 - Tests never call a real model; use `TestModel` or `FunctionModel`.
+- Set `PHARMA_FAKE_MODE=1` to run the app with a fixed `FunctionModel` reply and token counts; this mode needs no API key and is off by default.
 - No real-model calls anywhere in Assignment 3, including manual checks. Fake mode is
-  later work; do not start a credential-backed server to verify the restructuring.
-- The pytest blocker protects only its own process, not a separately started server.
+  safe for browser checks and makes no network requests.
+- Browser tests are skipped unless pytest receives `--base-url`.
 - `rules.py` imports only catalog within the project and must not depend on schemas,
   web frameworks, provider SDKs, routes, or frontend code, including indirectly.
   Catalog has standard-library dependencies only. PDF parsing stays in rules.
