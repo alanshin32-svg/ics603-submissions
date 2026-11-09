@@ -1,6 +1,181 @@
 # Assignment 3 behavior-check plan
 
-This is a plan, not a record of passing tests. No tests have been written or run for this document. In the Source column, **mine** means Alannah's five starting behaviors and later requests in Assignment 3 Chat; **yours** means cases added by Codex, including cases drawn from the earlier requirements and verification notes.
+## Step 4: Current module map before restructuring
+
+This is a static review of the current code, not a proposed layout or a claim that restructuring has happened. No code was changed or executed for this review. Paths below are relative to `assignment3/`. The module map covers every application source file and test file; configuration and other project artifacts are listed separately. Third-party packages, generated caches, `.venv`, and private `.env` contents are excluded.
+
+| File | Job in one sentence | Project files it imports |
+|---|---|---|
+| `src/pharmaphriend/__init__.py` | Serves the PharmaPhriend interface. | Imports the `api` object from `src/pharmaphriend/api.py`. |
+| `src/pharmaphriend/api.py` | Handles chat requests from validation through model execution to priced responses. | None explicitly; importing this submodule also initializes the package's `__init__.py`. |
+| `src/pharmaphriend/static/app.js` | Manages the browser chat session. | None; no JavaScript imports. |
+| `tests/conftest.py` | Supplies isolated integration-test fixtures. | Imports `api.py` dynamically with `import_module` and through `from pharmaphriend.api import api`; package initialization also runs `__init__.py`. |
+| `tests/test_chat_integration.py` | Checks the required Step 3 API behaviors. | Imports `api.py` dynamically for substitution and directly for `APP_SCOPE_INSTRUCTIONS`; package initialization also runs `__init__.py`. |
+
+These job sentences are each under 25 words and avoid the words “and,” “or,” and “but.” A broad sentence alone does not prove that a file has a single responsibility; the checklist below evaluates the actual contents.
+
+Important non-import connections: `__init__.py` mounts the FastAPI app at `/api`, serves the package's static directory, and includes `/app.js`. The browser script posts JSON to `/api/chat`; this is an HTTP dependency, not a Python import. Pytest discovers `conftest.py` and injects its fixtures into the tests without an explicit import in the test file. Python initializes the package before loading `pharmaphriend.api`, so using the backend also initializes the frontend package; this is coupling to revisit during restructuring.
+
+| Supporting file or artifact | Job in one sentence | Project files it imports |
+|---|---|---|
+| `pyproject.toml` | Defines project packaging configuration. | No imports; console entry point references `pharmaphriend:main` in `__init__.py`. |
+| `uv.lock` | Pins the dependency resolution. | None. |
+| `.env.example` | Documents server configuration placeholders. | None. |
+| `.gitignore` | Excludes local artifacts from version control. | None. |
+| `.python-version` | Selects the Python version. | None. |
+| `AGENTS.md` | Defines coding-agent rules. | None. |
+| `README.md` | Explains local app operation. | None. |
+| `HANDOFF.md` | Records the agreed Assignment 2 design. | None. |
+| `VERIFICATION.md` | Records manual verification evidence. | None. |
+| `TESTING.md` | Records planned behavior coverage. | None. |
+| `INTEGRATION_RESULTS.md` | Records Step 3 test results. | None. |
+| `PROMPTS.md` | Preserves user prompts. | None. |
+| `Untitled_Artwork 4.jpg` | Preserves the interface sketch. | None. |
+| `evidence/step4-pdf-attachment-response.png` | Preserves attachment-response evidence. | None. |
+
+## Step 4: Module map after restructuring
+
+Implemented on `assignment3/restructure`. The preceding map is retained as the before snapshot. The original `api.py` has been replaced by the modules below; this is the current layout.
+
+| File | Job in one sentence | Project files it imports |
+|---|---|---|
+| `src/pharmaphriend/__init__.py` | Describe the package without initializing the application. | None |
+| `src/pharmaphriend/catalog.py` | Own shared model configuration. | None; standard library only |
+| `src/pharmaphriend/rules.py` | Enforce domain policies over plain values. | `catalog.py` |
+| `src/pharmaphriend/schemas.py` | Validate application data through domain rules. | `catalog.py`, `rules.py` |
+| `src/pharmaphriend/errors.py` | Define application failure types. | None; standard library only |
+| `src/pharmaphriend/model_adapter.py` | Translate application conversations into model operations. | `catalog.py`, `schemas.py`, `errors.py` |
+| `src/pharmaphriend/routes.py` | Translate HTTP requests into application responses. | `catalog.py`, `schemas.py`, `rules.py`, `model_adapter.py`, `errors.py` |
+| `src/pharmaphriend/frontend.py` | Build the interface with embedded configuration. | `catalog.py` |
+| `src/pharmaphriend/app.py` | Assemble the local application. | `frontend.py`, `routes.py` |
+| `src/pharmaphriend/static/app.js` | Manage browser chat interactions. | None; reads embedded configuration and uses `/api/chat` |
+| `tests/conftest.py` | Supply isolated test fixtures. | `routes.py`, `model_adapter.py` |
+| `tests/test_chat_integration.py` | Check the Step 3 API baseline. | `catalog.py`, `model_adapter.py`; fixtures supplied by pytest |
+| `tests/test_architecture.py` | Enforce the approved module boundaries. | None; parses application source without importing it |
+
+Schemas call rules with primitive tuples/values; rules never import schemas. Only the adapter imports PydanticAI/provider SDK types in application code. Application failures cross the adapter boundary through `errors.py`, with existing status codes mapped by routes. Gateway initialization is lazy. `create_app()` composes the page, static files, and mounted API; the console entry point is `pharmaphriend.app:main`.
+
+Catalog owns accepted model settings, defaults, all validation limits, instructions, rate snapshot and sources, and pricing thresholds/multipliers. Browser configuration is embedded as escaped JSON, not fetched through a new endpoint. HTML bounds and error-message limit values are generated from catalog. Temperature step and cost display formatting remain frontend decisions. Fastcore and Uvicorn are declared direct dependencies (both were already present transitively); lockfile changes record those declarations without changing resolved package versions. Mypy follows the installed untyped FastHTML/Fastcore sources rather than suppressing missing-import errors.
+
+### Step 4 local verification
+
+- Immediately before extraction: `uv run pytest -q` — **10 passed in 1.12s**. The pushed Step 3 CI baseline remains linked below.
+- Final CI-equivalent local sequence from `assignment3/`: `uv sync --locked --dev` **passed**; `uv run pytest` **collected 12 items, 12 passed in 1.26s**, zero skips; `uv run ruff check` **passed**; `uv run mypy` **passed, no issues in 9 source files**. This is the original 10 integration cases plus the two approved structural checks. No new remote CI run or PR is claimed; branch push/PR/merge evidence remains outstanding.
+- Existing integration files changed **only four module import/substitution paths**: client API to routes, fixed instruction to catalog, and two get_model substitutions to model_adapter. An AST comparison against HEAD after normalizing those paths confirmed all fixture inputs, expected values, assertions, and test logic stayed unchanged. No integration test was skipped or weakened.
+
+#### Follow-up audit: lint/type fixes and test preservation
+
+#### Commit, pull request, and CI evidence
+
+- Restructuring source commit: `c1d61a6ffd1c6fb91d37473cbb0859a3327a2108`, **Refactor PharmaPhriend into layered modules and enforce import boundaries**, pushed on `assignment3/restructure`.
+- [PR #1 into main](https://github.com/alanshin32-svg/ics603-submissions/pull/1) is open and **not merged**. Its description includes `## summary` and `## test plan` with the before/after evidence.
+- Before: [Step 3 CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42574901451), commit `085395e9df076ed931795eb5e25f5c6b46fd762f`: **10 collected, 10 passed**; overall failure from existing Ruff findings, mypy skipped.
+- After: [restructuring PR CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42582731023), source commit `c1d61a6ffd1c6fb91d37473cbb0859a3327a2108`: locked installation passed; **12 collected, 12 passed in 1.54s**; Ruff passed; mypy passed for 9 source files. [Push CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42582720214) also passed.
+- This is the **same 10 integration cases passing before and after, plus 2 new structural checks**. Original integration inputs/expectations/assertions were preserved; the four module-path changes are listed below. The passing checks support preservation of tested behavior, without claiming complete coverage of untested behavior.
+- Latest precommit local run: **12 passed in 1.13s**, Ruff passed, mypy passed for 9 application files. The verbatim prompt export contains intentional trailing whitespace from the original messages; it was preserved rather than edited as code formatting.
+
+The CI links above identify the source commit. This evidence entry is a subsequent documentation-only commit; no application or test code changes accompany it. Check the PR's latest-head checks before any later merge. Merging remains explicitly unauthorized in this task.
+
+#### Follow-up audit details
+
+Verified again on `assignment3/restructure`: `uv run ruff check` passed; `uv run mypy` passed for all 9 application source files; `uv run pytest -q` reported **12 passed in 1.06s**, zero skips. The pre-existing Ruff/mypy failures were addressed during restructuring, not bypassed. Import ordering was corrected; the large validator was separated into smaller rule functions; the Decimal multiplier uses a catalog constant; equivalent reasoning-setting branches were combined. A typed pricing record resolves the cost-table object/Decimal errors, typed provider settings resolve the Agent.run argument error, and explicit frontend symbols replace the wildcard-import problems. Mypy follows the installed FastHTML/Fastcore sources using `follow_untyped_imports = true`; this does not disable error reporting. No new `# noqa` or `# type: ignore` comments were introduced.
+
+The following is the complete diff of existing test import/substitution locations against Step 3 commit `085395e9df076ed931795eb5e25f5c6b46fd762f`:
+
+| Existing test file | Changed reference | Reason |
+|---|---|---|
+| `tests/conftest.py` | `from pharmaphriend.api import api` → `from pharmaphriend.routes import api` | The unchanged TestClient API lives in routes after extraction. |
+| `tests/conftest.py` | `import_module("pharmaphriend.api")` → `import_module("pharmaphriend.model_adapter")` | `get_model` now lives in the adapter; substitute FunctionModel there. |
+| `tests/test_chat_integration.py` | `APP_SCOPE_INSTRUCTIONS` import moves from api to catalog. | The same instruction is now owned by catalog. |
+| `tests/test_chat_integration.py` | `import_module("pharmaphriend.api")` → `import_module("pharmaphriend.model_adapter")` | The controlled-failure test substitutes the moved `get_model` function. |
+
+**No existing test changed beyond these paths.** No assertion, expected value, input, fixture behavior, test name, or parametrized case changed. There are therefore no other existing-test changes requiring a behavior-change explanation. The only new test file is `tests/test_architecture.py`, containing the two approved structural checks; it adds coverage without replacing or altering any of the original 10 integration cases. This audit establishes test preservation and the passing checks, not proof that every untested behavior is identical.
+- Structural tests inspect aliases/submodule imports, traverse project dependencies from rules/catalog (including package initialization), restrict schemas' project imports, verify errors use only standard-library imports, and scan application Python files for PydanticAI imports outside the adapter. These are the two requested architecture checks, not additional behavior tests.
+- Assembly smoke check: `GET /`, `/app.js`, `/api/docs`, and `/api/models` succeed; embedded configuration parses and matches catalog; page output contains no gateway-token configuration name. Gateway initialization was replaced with an assertion failure during this check, confirming page assembly did not initialize a provider. No model calls were made.
+- `node --check src/pharmaphriend/static/app.js` passed. No full browser interaction test was run; the selected fake-mode browser check remains Step 6 work.
+- Known issues remain separate: rebuilding reasoning options can reset the selected effort (already documented in the behavior table); missing usage remains zero; model study-scope compliance is not guaranteed. These behaviors were not silently fixed during extraction.
+- AGENTS.md now records the implemented layout and import rules. Its temporary allowance for failing lint/type checks has been removed. The historical architecture-review answers below describe the **before** state, not the new layout.
+
+## Step 4: Architecture review of the current structure
+
+Answers follow the **literal question**, so “yes” is not always a positive result. Evidence comes from code inspection, not newly run tests. There is no database or separate data-source service in this app; conversations live in browser memory, rates are constants, and attached documents are request data.
+
+| Checklist item | Answer | Evidence and explanation |
+|---|---|---|
+| Responsibilities | **Yes** | Each source/test file has a short job sentence in the map above. However, `api.py`'s broad job spans validation, attachment parsing, pricing, environment configuration, provider conversion, execution, error handling, and Markdown sanitization. `__init__.py` combines application composition, page markup, CSS, and startup. Those broad responsibilities are candidates for separation despite passing the wording exercise. |
+| No god file | **Yes** | `src/pharmaphriend/api.py` is the file most backend feature changes would touch: schemas, settings policy, attachments, prices, model integration, HTTP errors, and reply rendering all live there. This “yes” identifies a god-file concern, rather than a clean bill of health. Frontend-only changes may instead touch `__init__.py` or `static/app.js`. |
+| External parts isolated | **No** | `api.py` contains `OpenAIProvider`, `OpenAIChatModel`, Agent execution, `.env` loading, and PDF parsing beside business rules and routes. `get_model` provides a test substitution seam but is a function in that same module, not a separate adapter module. No database or other remote data service needs isolation in the current app. |
+| Dependency direction | **Yes** | `api.py` contains business rules (`ChatRequest.validate_request`, attachment caps, `estimate_standard_cost`) while importing FastAPI and PydanticAI/provider classes. There is no framework-independent rules module yet. No database library is imported. This “yes” identifies the forbidden dependency mixing. |
+| One home per rule | **No** | `api.py` enforces attachment/model-setting limits, while `static/app.js` independently repeats file caps, supported efforts, temperature compatibility, and the 64,000-token maximum. `__init__.py` also embeds input bounds. Frontend validation is useful, but these repeated definitions can drift without a shared authoritative configuration. |
+| One home per decision | **No** | Model IDs/names appear in `api.py`, `__init__.py`, and `static/app.js`. Request/response fields are repeated between Pydantic schemas and JavaScript payload/response checks. Attachment units/caps occur in Python constants, JS constants, error strings, and README. Money is Decimal in `api.py` arithmetic, float in the response, and Number for JS display. Those conversions need an explicit contract. Pricing itself is centralized in `api.py`; prompts are split between the default editable prompt in `__init__.py` and fixed scope in `api.py`. No SQL exists. |
+| Model output | **Yes** | In `api.py`, provider usage is converted with `int(...)` and immediately reaches `estimate_standard_cost` without a separate nonnegative/domain policy check; missing usage becomes zero. The generated reply is converted to `str` without a nonblank or study-scope policy check. `ChatResponse` checks basic types and HTML is sanitized, while `static/app.js` checks blank replies and nonnegative usage later. Those checks do not establish clinical correctness or prevent invalid usage from reaching the backend calculation. No model-generated tool action is executed in this app. |
+| Layer abstractions | **No** | The intended concepts can be named: browser views/session state, HTTP requests/responses, study/attachment/pricing rules, provider messages/usage. `static/app.js` deals in DOM state and JSON, but `api.py` deals in the other three concepts together; `__init__.py` also composes the server while defining the view. The current module boundaries therefore do not give each layer its own abstraction. |
+| Depth | **No** | Not every boundary hides a substantial subsystem. `api.py:get_model` is a small construction/configuration seam exposing a PydanticAI `Model`, while its caller still knows Agent, provider settings, message parts, and usage representation. `main` in `__init__.py` is a startup wrapper. These wrappers have useful roles, but the provider details remain exposed throughout `api.py`; file size alone does not make a module deep. |
+| Shared vocabulary | **Unclear** | `api.py` and `static/app.js` consistently use `input_tokens`, `output_tokens`, and `estimated_cost_usd`; `system_prompt` is called “study instructions” in the UI and combined with fixed scope by the backend. README explains that convention. However, `VERIFICATION.md` includes a temperature maximum of 1 without a model qualifier, while TESTING.md clarifies Claude 0–1 versus Luna 0–2. Current UI status text promises real responses, whereas fake mode exists only as a plan. The terminology is partly consistent but not fully reconciled across historical documentation and future plans. |
+| Change requests | **Unclear** | Counts depend on the change's scope. **A new provider serving the existing public model IDs:** at least **1 application module**, `api.py`, for construction, settings/message conversion, execution/errors; `pyproject.toml`/`uv.lock` may change for an SDK. **A provider exposing a new selectable model:** typically **3 application modules**, `api.py`, `__init__.py`, `static/app.js`, plus configuration/tests/docs. **A changed text-file size limit:** **2 application modules**, `api.py` (constant/error text) and `static/app.js` (constant/error text), plus README, TESTING.md, and affected tests. These estimates expose duplication; they do not include dependency-package modules. |
+| Testability | **Yes** | `api.py` validation and cost functions can be exercised without a network or database; attachment checks can use in-memory files. `tests/conftest.py` blocks real model requests and replaces `get_model` with FunctionModel; `tests/test_chat_integration.py` drives the API through TestClient. Importing the rules still initializes the package and server-side provider configuration, so isolation is weaker than a dedicated rules module, even though offline testing is possible. |
+
+Historical review note: at the time of this pre-restructuring review, file boundaries had not yet been chosen and rules/provider code shared `api.py`. The approved boundaries and their implementation are recorded in the following sections. Preserve the original map and checklist as the before-restructuring evidence.
+
+### Structural checks on the restructuring branch
+
+The two agreed checks already exist in `tests/test_architecture.py`, using Python AST import inspection as in the architecture lesson:
+
+1. `test_rules_have_no_framework_dependencies` scans rules/catalog and follows their project imports to catch indirect framework/provider dependencies. It also checks the agreed schemas/errors boundaries.
+2. `test_only_model_adapter_imports_pydanticai` scans every application Python file under `src/pharmaphriend/` and rejects PydanticAI imports outside `model_adapter.py`, including aliases and submodules.
+
+The scanned application source excludes `tests/`; test fixtures may use PydanticAI fakes. No duplicate structural tests are needed. This documentation review found no obvious accidentally pasted chat transcript; the former imperative review reminder above is now explicitly historical.
+
+## Step 4: Approved restructuring plan
+
+All six design decisions were settled and recorded before implementation in Assignment 3 Chat. Schemas call rules, rules never import schemas, attachment validation stays in rules, and catalog owns shared defaults plus pricing thresholds. The separate `assignment3/restructure` branch is the current branch. The target below is now implemented; see the after-restructuring map and local verification above.
+
+| Target file | Responsibility | Allowed project imports |
+|---|---|---|
+| `src/pharmaphriend/__init__.py` | Mark the package without application initialization. | None |
+| `src/pharmaphriend/catalog.py` | Define shared application configuration. | None |
+| `src/pharmaphriend/rules.py` | Enforce domain policies over plain values. | `catalog` |
+| `src/pharmaphriend/schemas.py` | Define validated application data structures. | `catalog`, `rules` |
+| `src/pharmaphriend/errors.py` | Define application failure types. | None; standard library only |
+| `src/pharmaphriend/model_adapter.py` | Execute model requests behind the provider boundary. | `schemas`, `catalog`, `errors` |
+| `src/pharmaphriend/routes.py` | Translate HTTP requests into application operations. | `schemas`, `rules`, `model_adapter`, `errors` |
+| `src/pharmaphriend/frontend.py` | Build the HTML interface from shared configuration. | `catalog` |
+| `src/pharmaphriend/app.py` | Assemble the local application. | `routes`, `frontend` |
+| `src/pharmaphriend/static/app.js` | Manage browser interactions over supplied configuration. | None; uses backend HTTP endpoints and generated page configuration |
+
+`catalog.py` will own model IDs/display names, supported settings, accepted temperature ranges, request/attachment limits, default model/settings/study prompt, fixed scope instructions, rate snapshot/date/source links, and pricing tier thresholds/multipliers. Embed browser-relevant configuration in the HTML at page construction; do not add a configuration endpoint. Generate frontend configuration and numeric limit messages from these values; do not maintain hardcoded copies in JavaScript, HTML attributes, or error strings. Display choices, including the temperature control's 0.1 step and six-decimal cost formatting, stay in the frontend. Preserve the rendered values and wording where existing tests depend on them. Keep money arithmetic in Decimal and preserve the current numeric JSON response and display precision. Never embed gateway credentials in the page configuration.
+
+`schemas.py` will call rule functions using primitive values or framework-independent structural interfaces. `rules.py` must not import schemas, FastAPI, PydanticAI, or provider SDKs, directly or through project dependencies. Keep PDF parsing in rules for attachment readability checks. Only `model_adapter.py` may import PydanticAI within application source; test files/fixtures are exempt because they use FunctionModel and the real-request blocker. Structural tests will check direct imports and follow project imports from rules/catalog to detect indirect framework dependencies. The approved import graph is acyclic.
+
+Settled boundaries and behavior:
+
+- `rules.py` and `catalog.py` cannot depend on web frameworks, provider SDKs, schemas, routes, or frontend code. `schemas.py` may use Pydantic, rules, and catalog, but not FastAPI or PydanticAI. `errors.py` has only standard-library dependencies. Structural checks inspect aliases and submodule imports, follow indirect project dependencies for rules, and scan all application Python files for PydanticAI imports outside the adapter. Test files/fixtures are explicitly exempt from the application-only PydanticAI restriction.
+- `model_adapter.py` owns gateway configuration/model selection, instruction assembly, conversation/attachment conversion, provider settings, execution, usage extraction, and translation of provider failures. It returns application data (reply, input tokens, output tokens), never provider-specific objects. Application exceptions live in `errors.py`, not schemas. Routes map failure categories to the existing 502/503/504 statuses and preserve existing error messages, calculate costs through rules, sanitize rendered Markdown, and construct responses. The adapter imports neither FastAPI nor routes.
+- `__init__.py` contains only a package description. `frontend.py` builds the existing interface and embeds browser configuration. `app.py` exposes `create_app()` for explicit assembly without starting a server and `main()` for startup; update the console entry point to `pharmaphriend.app:main`. Preserve the existing command, address, port, page, and URLs. Initialize gateway configuration only when model access is requested, not at import time or while constructing the interface.
+- Missing token counts stay **zero** for this restructuring. The earlier unavailable-usage idea remains tentative later work. Preserve integration inputs, expected values, and assertions; change only imports/substitution targets needed for moved files. Record any other necessary test change explicitly. Document discovered bugs separately rather than silently fixing behavior during restructuring. Fake mode remains later work. No real-model calls are allowed.
+
+Implementation sequence:
+
+1. Verify the existing restructuring branch and rerun the unchanged integration baseline with real requests blocked. Verify the committed/pushed Step 3 CI checkpoint and record the run link, collected-test count, and results before application edits.
+2. Extract catalog, rules, and schemas while preserving current validation behavior, accepted inputs, error details, limits, and pricing.
+3. Extract the model adapter and routes. Keep provider-specific objects inside the adapter; return application data to routes, where cost calculation and sanitized Markdown response rendering remain. Preserve current instruction/history assembly and provider-error HTTP behavior.
+4. Extract frontend and app assembly; keep package initialization minimal and update the console entry point to `pharmaphriend.app:main`. Supply shared catalog configuration to the frontend and generate limit messages from configuration.
+5. Update only integration-test imports/substitution targets needed for the moved modules. Preserve inputs, expected values, and assertions; document any other necessary test change explicitly. Add the two approved architecture checks, without adding optional behavior tests.
+6. Run pytest, Ruff, and mypy; resolve restructuring-related lint/type issues without suppression comments. Record the new map beside the old one, results, and updated AGENTS.md layout/import rules; remove its temporary allowance for lint/type failures only once checks pass.
+
+Preserve endpoints, request/response fields, model-specific settings, attachment representation, tab-local history, waiting/retry behavior, current missing-usage handling, and all existing test expectations. Fake mode, unavailable-usage changes, and other tentative or optional behavior changes remain outside this restructuring. Do not make real-model calls during implementation or verification. CI/PR evidence requirements in the checklist below remain separate completion work; do not claim a merge or passing CI without evidence.
+
+### Pre-restructuring baseline and CI checkpoint verified
+
+Verified before application changes on `assignment3/restructure`:
+
+- Baseline commit: `085395e9df076ed931795eb5e25f5c6b46fd762f` (Step 3). Current HEAD and local `origin/main` reference this commit; the GitHub Actions run independently confirms this exact pushed commit. No working-tree changes to application source, tests, or the workflow were present during verification.
+- Local baseline command from `assignment3/`: `uv run pytest -q` — **10 passed in 1.19s**, zero skips. The shared real-provider blocker remains active; no real-model requests were made.
+- Workflow: `.github/workflows/assignment3.yml`, triggered on push and pull request. It runs `uv sync --locked --dev`, pytest, Ruff, then mypy in `assignment3/`, with no model credentials configured in the workflow.
+- [Step 3 CI run 42574901451](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42574901451), for the same baseline commit: locked dependency installation **passed**; pytest **collected 10 items, 10 passed in 1.19s**; Ruff **failed with 5 existing application findings**; mypy **was skipped** after Ruff failed. Run time: November 8, 2026, approximately 8:44 p.m. Pacific/Honolulu.
+- Overall CI conclusion is **failure**, not a fully passing run. The Step 3 pytest checkpoint is verified; existing lint/type failures are allowed before restructuring by the current AGENTS.md. Step 4 must resolve them and produce fully passing CI before its merge. No application or test code was changed as part of this checkpoint verification.
+
+The behavior table below is a coverage plan, not a blanket record of passing tests. Implemented coverage and results are recorded in the verification sections above and INTEGRATION_RESULTS.md; optional, tentative, and later-step rows remain unimplemented. In the Source column, **mine** means Alannah's five starting behaviors and later requests in Assignment 3 Chat; **yours** means cases added by Codex, including cases drawn from the earlier requirements and verification notes.
 
 Status identifies required, optional, or tentative coverage, independently of mine/yours attribution:
 
@@ -15,7 +190,7 @@ Sources for expected outcomes:
 - **A2:** [Agreed app design](../assignment2/HANDOFF.md), including model controls, attachments, request flow, and usage/cost. App-specific ranges, limits, pricing, and study scope come from this design, README, or code.
 - **V:** [VERIFICATION.md](VERIFICATION.md), including Alannah's writing, remaining checks, Step 6 error handling, and the known failed study-scope check. Historical Step 2 results are not proof of current behavior.
 - **R:** [README.md](README.md), current behavior and documented app limits.
-- **API:** [api.py](src/pharmaphriend/api.py), specifically request schemas/validation, attachment constants, `estimate_standard_cost`, and `chat`. Implementation values are identified as such rather than treated as independent assignment requirements.
+- **API:** The original `api.py` contract now lives in [schemas.py](src/pharmaphriend/schemas.py), [rules.py](src/pharmaphriend/rules.py), [catalog.py](src/pharmaphriend/catalog.py), [model_adapter.py](src/pharmaphriend/model_adapter.py), and [routes.py](src/pharmaphriend/routes.py). References to API schemas, constants, cost calculation, or `chat` below retain their original meaning after extraction. Implementation values are identified as such rather than treated as independent assignment requirements.
 - **UI:** [app.js](src/pharmaphriend/static/app.js), current browser behavior and display formatting.
 - **Proposed:** An additional expected outcome recommended here; it is not claimed to be an existing assignment requirement or implemented behavior.
 

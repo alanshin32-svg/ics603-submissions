@@ -13,13 +13,11 @@
   const settingsControls = [model, reasoning, temperature, output, prompt, promptToggle];
   let chats = [], active = -1, pendingFiles = [], busy = false;
   const defaults = 'Real model responses · Chats stay in this tab and clear when refreshed.';
-  const configs = {
-    'gpt-6-luna': { reasoning: ['none', 'low', 'medium', 'high', 'xhigh'], tempMax: 2 },
-    'claude-haiku-4.5': { reasoning: [], tempMax: 1 },
-    'gemini-3.5-flash-lite': { reasoning: ['minimal', 'medium', 'high'], tempMax: null },
-  };
-  const modelNames = { 'gpt-6-luna': 'GPT-6 Luna', 'claude-haiku-4.5': 'Claude Haiku 4.5', 'gemini-3.5-flash-lite': 'Gemini 3.5 Flash-Lite' };
-  const fileLimits = { maxFilesPerChat: 2, maxTextBytes: 256 * 1024, maxPdfBytes: 5 * 1024 * 1024, maxTotalBytes: 8 * 1024 * 1024 };
+  const settings = JSON.parse(document.getElementById('app-config').textContent);
+  const configs = settings.models;
+  const modelNames = Object.fromEntries(Object.entries(configs).map(([id, config]) => [id, config.name]));
+  const fileLimits = settings.fileLimits;
+
 
   function setError(message = '') {
     error.textContent = message;
@@ -36,16 +34,16 @@
   function updateControls(resetModel = false) {
     const id = model.value, config = configs[id];
     reasoning.replaceChildren(...config.reasoning.map((value) => new Option(value, value)));
-    reasoningWrap.classList.toggle('hidden', id === 'claude-haiku-4.5');
-    if (id !== 'claude-haiku-4.5' && (resetModel || !config.reasoning.includes(reasoning.value))) reasoning.value = 'medium';
-    const showTemperature = config.tempMax !== null && (id === 'claude-haiku-4.5' || reasoning.value === 'none');
+    reasoningWrap.classList.toggle('hidden', !config.reasoning.length);
+    if (config.reasoning.length > 0 && (resetModel || !config.reasoning.includes(reasoning.value))) reasoning.value = settings.defaultReasoning;
+    const showTemperature = config.tempMax !== null && (!config.reasoning.length || reasoning.value === config.temperatureReasoning);
     tempWrap.classList.toggle('hidden', !showTemperature);
-    temperature.min = '0'; temperature.max = String(config.tempMax ?? 2); temperature.step = '0.1';
+    temperature.min = String(settings.minTemperature); temperature.max = String(config.tempMax ?? settings.maxTemperature); temperature.step = '0.1';
     if (!showTemperature || resetModel) temperature.value = '';
     temperature.disabled = busy || !showTemperature;
-    reasoning.disabled = busy || id === 'claude-haiku-4.5';
-    output.min = '1'; output.max = '64000'; output.step = '1'; output.disabled = busy;
-    if (!output.value || Number(output.value) > 64000) output.value = '1024';
+    reasoning.disabled = busy || !config.reasoning.length;
+    output.min = String(settings.minOutput); output.max = String(settings.maxOutput); output.step = '1'; output.disabled = busy;
+    if (!output.value || Number(output.value) > settings.maxOutput) output.value = String(settings.defaultOutput);
   }
   function renderList() {
     list.replaceChildren();
@@ -148,12 +146,10 @@
   }
   function requestSettings() {
     const result = { max_output_tokens: Number(output.value) };
-    if (model.value === 'gpt-6-luna') {
-      result.reasoning_effort = reasoning.value;
-      if (reasoning.value === 'none' && temperature.value !== '') result.temperature = Number(temperature.value);
-    } else if (model.value === 'claude-haiku-4.5') {
-      if (temperature.value !== '') result.temperature = Number(temperature.value);
-    } else result.reasoning_effort = reasoning.value;
+    const config = configs[model.value];
+    if (config.reasoning.length) result.reasoning_effort = reasoning.value;
+    if (config.tempMax !== null && (!config.temperatureReasoning || reasoning.value === config.temperatureReasoning)
+        && temperature.value !== '') result.temperature = Number(temperature.value);
     return result;
   }
   function settingsMetadata(modelId, settings) {
@@ -188,11 +184,11 @@
   temperature.addEventListener('change', () => {
     if (!temperature.value) return;
     const max = configs[model.value].tempMax, value = Number(temperature.value);
-    temperature.value = String(Math.min(max, Math.max(0, Math.round(value * 10) / 10)));
+    temperature.value = String(Math.min(max, Math.max(settings.minTemperature, Math.round(value * 10) / 10)));
   });
   output.addEventListener('change', () => {
     if (!output.value) return;
-    output.value = String(Math.min(64000, Math.max(1, Math.floor(Number(output.value) || 1))));
+    output.value = String(Math.min(settings.maxOutput, Math.max(settings.minOutput, Math.floor(Number(output.value) || settings.minOutput))));
   });
   input.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
@@ -218,9 +214,9 @@
     const oversized = selected.find((file) => /\.pdf$/i.test(file.name) ? file.size > fileLimits.maxPdfBytes : file.size > fileLimits.maxTextBytes);
     if (invalidType) setError(`${invalidType.name} is not supported. Attach a .txt or .pdf file.`);
     else if (emptyFile) setError(`${emptyFile.name} is empty. Choose a file with content.`);
-    else if (oversized) setError(`${oversized.name} exceeds the ${/\.pdf$/i.test(oversized.name) ? '5 MiB PDF' : '256 KiB text'} limit.`);
-    else if (stored.count + next.length > fileLimits.maxFilesPerChat) setError('A chat can contain at most 2 attachments. Start a new chat to attach more files.');
-    else if (totalBytes > fileLimits.maxTotalBytes) setError('Attachments in a chat cannot exceed 8 MiB total. Start a new chat or remove a file.');
+    else if (oversized) setError(`${oversized.name} exceeds the ${/\.pdf$/i.test(oversized.name) ? settings.fileLabels.pdf : settings.fileLabels.text} limit.`);
+    else if (stored.count + next.length > fileLimits.maxFilesPerChat) setError(settings.countError);
+    else if (totalBytes > fileLimits.maxTotalBytes) setError(settings.totalError);
     else { pendingFiles = next; setError(); }
     fileInput.value = '';
     showPendingFiles();
@@ -232,7 +228,7 @@
     event.preventDefault(); if (busy) return;
     const text = input.value.trim();
     if (!text) { setError('Enter a nonblank message before sending.'); return; }
-    if (!output.value) output.value = '1024';
+    if (!output.value) output.value = String(settings.defaultOutput);
     const selectedModel = model.value, selectedSettings = requestSettings();
     setError(); status.textContent = 'Waiting for the model…'; lockControls(true);
     try {

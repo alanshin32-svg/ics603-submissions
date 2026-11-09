@@ -4,7 +4,23 @@ A chatbot that helps students study pharmacology, built from a nursing perspecti
 
 ## Layout
 
-(Fill in during step 4, after the restructuring.)
+Application code is in `src/pharmaphriend/`:
+
+- `__init__.py`: package description, without initialization.
+- `app.py`: `create_app()` assembly and `main()` startup.
+- `frontend.py`: HTML/CSS and embedded public browser configuration.
+- `static/app.js`: browser interactions, session history, and display formatting.
+- `routes.py`: HTTP validation responses, application-error mapping, and safe reply rendering.
+- `schemas.py`: Pydantic request/response types that call rules for validation.
+- `rules.py`: conversation, settings, attachment, and cost rules over plain values.
+- `catalog.py`: authoritative model names/capabilities, accepted ranges, limits, defaults,
+  instructions, prices, pricing date/sources, and tier thresholds/multipliers.
+- `model_adapter.py`: lazy gateway configuration and PydanticAI execution/conversion.
+- `errors.py`: application failure types independent of HTTP/provider libraries.
+
+`tests/test_chat_integration.py` preserves the Step 3 API baseline.
+`tests/test_architecture.py` enforces the approved import boundaries.
+`tests/conftest.py` supplies shared fake-model fixtures and the real-request blocker.
 
 ## Commands
 
@@ -17,8 +33,23 @@ A chatbot that helps students study pharmacology, built from a nursing perspecti
 ## Rules
 
 - Tests never call a real model; use `TestModel` or `FunctionModel`.
+- No real-model calls anywhere in Assignment 3, including manual checks. Fake mode is
+  later work; do not start a credential-backed server to verify the restructuring.
+- The pytest blocker protects only its own process, not a separately started server.
+- `rules.py` imports only catalog within the project and must not depend on schemas,
+  web frameworks, provider SDKs, routes, or frontend code, including indirectly.
+  Catalog has standard-library dependencies only. PDF parsing stays in rules.
+- `schemas.py` may import Pydantic, rules, and catalog; never FastAPI or PydanticAI.
+- Only `model_adapter.py` may import PydanticAI in application source. Tests and their
+  fixtures are exempt. `errors.py` has standard-library dependencies only.
+- Schemas call rules; rules never import schemas. Keep the dependency graph acyclic.
+- Keep accepted ranges, limits, defaults, instructions, and prices in catalog. Generate
+  numeric limit messages and embedded browser configuration from it; do not copy those
+  values into error messages or frontend code. Frontend owns display choices.
+- Provider-specific types stay in the adapter; routes receive application data/errors.
+- Preserve existing behavior during restructuring, including missing token counts as zero.
+  Record discovered bugs separately; do not silently change integration expectations.
 - Never skip a failing test, change an expected value, or add `# noqa` or
   `# type: ignore` to make a check pass. If a check seems wrong, stop and
   explain why.
-- Until the restructuring, Ruff and mypy may fail on the existing code; do not
-  fix them unless asked.
+- Pytest, Ruff, and mypy must pass. Do not add suppression comments to bypass checks.
