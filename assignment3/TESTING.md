@@ -65,6 +65,19 @@ Catalog owns accepted model settings, defaults, all validation limits, instructi
 
 #### Follow-up audit: lint/type fixes and test preservation
 
+#### Commit, pull request, and CI evidence
+
+- Restructuring source commit: `c1d61a6ffd1c6fb91d37473cbb0859a3327a2108`, **Refactor PharmaPhriend into layered modules and enforce import boundaries**, pushed on `assignment3/restructure`.
+- [PR #1 into main](https://github.com/alanshin32-svg/ics603-submissions/pull/1) is open and **not merged**. Its description includes `## summary` and `## test plan` with the before/after evidence.
+- Before: [Step 3 CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42574901451), commit `085395e9df076ed931795eb5e25f5c6b46fd762f`: **10 collected, 10 passed**; overall failure from existing Ruff findings, mypy skipped.
+- After: [restructuring PR CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42582731023), source commit `c1d61a6ffd1c6fb91d37473cbb0859a3327a2108`: locked installation passed; **12 collected, 12 passed in 1.54s**; Ruff passed; mypy passed for 9 source files. [Push CI](https://github.com/alanshin32-svg/ics603-submissions/actions/runs/42582720214) also passed.
+- This is the **same 10 integration cases passing before and after, plus 2 new structural checks**. Original integration inputs/expectations/assertions were preserved; the four module-path changes are listed below. The passing checks support preservation of tested behavior, without claiming complete coverage of untested behavior.
+- Latest precommit local run: **12 passed in 1.13s**, Ruff passed, mypy passed for 9 application files. The verbatim prompt export contains intentional trailing whitespace from the original messages; it was preserved rather than edited as code formatting.
+
+The CI links above identify the source commit. This evidence entry is a subsequent documentation-only commit; no application or test code changes accompany it. Check the PR's latest-head checks before any later merge. Merging remains explicitly unauthorized in this task.
+
+#### Follow-up audit details
+
 Verified again on `assignment3/restructure`: `uv run ruff check` passed; `uv run mypy` passed for all 9 application source files; `uv run pytest -q` reported **12 passed in 1.06s**, zero skips. The pre-existing Ruff/mypy failures were addressed during restructuring, not bypassed. Import ordering was corrected; the large validator was separated into smaller rule functions; the Decimal multiplier uses a catalog constant; equivalent reasoning-setting branches were combined. A typed pricing record resolves the cost-table object/Decimal errors, typed provider settings resolve the Agent.run argument error, and explicit frontend symbols replace the wildcard-import problems. Mypy follows the installed FastHTML/Fastcore sources using `follow_untyped_imports = true`; this does not disable error reporting. No new `# noqa` or `# type: ignore` comments were introduced.
 
 The following is the complete diff of existing test import/substitution locations against Step 3 commit `085395e9df076ed931795eb5e25f5c6b46fd762f`:
