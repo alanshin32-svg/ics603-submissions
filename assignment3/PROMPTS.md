@@ -184,3 +184,15 @@ FAILED tests/test_costs.py::test_cost_matches_recorded_oracle[luna-above-thresho
 wrote them. except for the first message i sent you, which included all of my separate messages. in that first one, divide the messages into their own sepearate message. Do not include your replies, and do not summarize, shorten, or correct my messages.
 Append them to PROMPTS.md under a heading for this step, such as “## Step 5: Write and review unit tests”, each as its own numbered item. If earlier messages are no longer available to you because the
 conversation was summarized, say so under the heading instead of reconstructing them.
+
+## Step 6: Test through the browser
+
+1. im on github desktop, why is it making a pull request is that something im supposed to be doing right now? did you make it a separate braench
+
+2. whatever, i think i pushed something to main and something is stil being pr on unit tests. is that redundant. anyways we gotta work on step 6
+
+3. ok then where are we on step 6 and how do we check if it works. ill just squash adn merge the pr request and then get rid of any redundancies if there are any. do not merge or commit or do anythign with git without talking to me
+
+4. lets work on that one remainign tsep 6 task together
+
+5. can you add all of the chat to prompts as before, usign step 6 Test through the browser as the name

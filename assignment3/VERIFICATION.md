@@ -114,6 +114,12 @@ The syntax check below passed for the updated browser script. Error responses an
 | Implemented; not manually checked | Handle a non-JSON response or an incomplete successful chat response. | Show a useful message, preserve the draft and attachment, and avoid saving a partial turn. | The browser checks JSON parsing and required response fields before adding messages to history. | Code review of `src/pharmaphriend/static/app.js`; no malformed-response scenario was induced. |
 | Implemented; not manually checked | Handle a backend error message that already says the draft is preserved. | Show the draft-preserved notice only once. | The browser detects an existing notice before appending its retry guidance. | Code review of `src/pharmaphriend/static/app.js`; live error-message review is still needed. |
 
+### Step 6: fake-mode browser acceptance
+
+| Status | Action | Expected result | Actual result | Supporting evidence |
+|---|---|---|---|---|
+| Pass | From `assignment3/`, start the server with `$env:PHARMA_FAKE_MODE = "1"; uv run pharmaphriend`; then run `uv run pytest --base-url http://127.0.0.1:8000 tests/e2e -q` in another terminal. | The browser sends a chat message through the app and displays the fixed fake reply plus token usage. No real provider or credentials are used. | **1 passed in 1.58s**. The browser displayed `This is a fixed fake reply for browser testing.` and `Usage: 123 input · 45 output tokens`. The pytest run emitted a non-failing pytest-playwright deprecation warning about the session-scoped `base_url` fixture. | Local browser-test result, November 8, 2026. A separate run without `--base-url` produced **1 skipped**, per the test design; it is not the acceptance pass. Full pytest: **114 passed, 1 skipped**; Ruff: all checks passed; mypy: no issues in 9 source files. |
+
 ### Fixed study-scope instruction
 
 | Status | Action | Expected result | Actual result | Supporting evidence |
