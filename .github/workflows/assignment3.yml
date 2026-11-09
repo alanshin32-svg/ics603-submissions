@@ -1,0 +1,19 @@
+name: assignment3           # the name shown in the Actions tab
+
+on:                         # when the workflow runs:
+  push:                     # on every push to any branch
+  pull_request:             # and on every pull request
+
+jobs:
+  tests:                    # one job, named "tests"
+    runs-on: ubuntu-latest  # on a fresh Linux machine each run
+    defaults:
+      run:
+        working-directory: assignment3         # run commands inside assignment3/
+    steps:
+      - uses: actions/checkout@v7              # copy your repository onto the machine
+      - uses: astral-sh/setup-uv@v10.3.1       # install uv
+      - run: uv sync --locked --dev            # install exact versions from uv.lock
+      - run: uv run pytest                     # run the tests first (see below)
+      - run: uv run ruff check                 # lint, including the complexity limit
+      - run: uv run mypy                       # type-check src/pharmaphriend/

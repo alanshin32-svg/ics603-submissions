@@ -15,6 +15,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from dotenv import load_dotenv
 from pydantic_ai import Agent, BinaryContent
 from pydantic_ai.messages import ModelRequest, ModelResponse, TextPart, UserPromptPart
+from pydantic_ai.models import Model
 from pydantic_ai.models.openai import OpenAIChatModel
 from pydantic_ai.providers.openai import OpenAIProvider
 from pypdf import PdfReader
@@ -273,9 +274,8 @@ def list_models() -> dict[str, list[dict[str, str]]]:
     ]}
 
 
-@api.post("/chat", response_model=ChatResponse)
-async def chat(request: ChatRequest) -> ChatResponse:
-    """Call the configured Chat Completions gateway with validated history."""
+def get_model(model_id: ModelId) -> Model:
+    """Create the gateway model in one place so tests can substitute a fake."""
     if gateway_provider is None:
         raise HTTPException(
             status_code=503,
@@ -284,10 +284,16 @@ async def chat(request: ChatRequest) -> ChatResponse:
 
     model_name = (
         os.getenv("CLAUDE_MODEL_ALIAS", "claude-haiku-4.5").strip()
-        if request.model == "claude-haiku-4.5"
-        else request.model
+        if model_id == "claude-haiku-4.5"
+        else model_id
     )
-    model = OpenAIChatModel(model_name, provider=gateway_provider)
+    return OpenAIChatModel(model_name, provider=gateway_provider)
+
+
+@api.post("/chat", response_model=ChatResponse)
+async def chat(request: ChatRequest) -> ChatResponse:
+    """Call the configured Chat Completions gateway with validated history."""
+    model = get_model(request.model)
     instructions = f"{request.system_prompt.rstrip()}\n\n{APP_SCOPE_INSTRUCTIONS}"
     agent = Agent(model, instructions=instructions)
 
